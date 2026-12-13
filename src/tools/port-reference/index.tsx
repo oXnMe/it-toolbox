@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react'
-import { Search, Copy, Check } from 'lucide-react'
+import { useState, useMemo, useCallback } from 'react'
+import { Search, Copy, Check, Shuffle } from 'lucide-react'
 import { ToolLayout } from '@/components/tool/ToolLayout'
+import { generateRandomPorts } from '@core/p2-tools'
 import { useClipboard } from '@/hooks/useClipboard'
 import { meta } from './meta'
 
@@ -73,12 +74,29 @@ const PORTS: PortInfo[] = [
 ]
 
 const CATEGORIES = [...new Set(PORTS.map(p => p.category))]
+const KNOWN_PORT_SET = new Set(PORTS.map(p => p.port))
 
 export default function PortReference() {
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [selectedProtocol, setSelectedProtocol] = useState<string | null>(null)
+  const [randomPort, setRandomPort] = useState<number>(() => {
+    const res = generateRandomPorts({ count: 1, min: 1024, max: 65535, exclude: KNOWN_PORT_SET })
+    return res.ok ? res.value[0] : 8888
+  })
+  const [copiedRandom, setCopiedRandom] = useState(false)
   const { copy, copied } = useClipboard()
+
+  const rollPort = useCallback(() => {
+    const res = generateRandomPorts({ count: 1, min: 1024, max: 65535, exclude: KNOWN_PORT_SET })
+    if (res.ok) setRandomPort(res.value[0])
+  }, [])
+
+  const copyRandomPort = async () => {
+    await copy(String(randomPort))
+    setCopiedRandom(true)
+    setTimeout(() => setCopiedRandom(false), 1500)
+  }
 
   const filteredPorts = useMemo(() => {
     return PORTS.filter(port => {
@@ -103,6 +121,26 @@ export default function PortReference() {
 
   return (
     <ToolLayout meta={meta} onReset={reset}>
+      {/* 随机可用端口生成器 */}
+      <div className="mb-4 rounded-xl bg-bg-surface border border-border-base p-3.5 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-xs text-text-muted uppercase tracking-wider">随机可用端口 (1024-65535，自动避开常用端口)</span>
+          <span className="px-3 py-1 rounded-lg bg-bg-raised border border-accent/40 font-mono text-lg font-bold text-accent">
+            {randomPort}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={rollPort} className="btn-primary py-1.5 px-3 text-xs">
+            <Shuffle className="w-3.5 h-3.5" />
+            随机生成
+          </button>
+          <button onClick={() => void copyRandomPort()} className="btn-ghost py-1.5 px-3 text-xs">
+            {copiedRandom ? <Check className="w-3.5 h-3.5 text-accent" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedRandom ? '已复制' : '复制端口'}
+          </button>
+        </div>
+      </div>
+
       <div className="flex items-center gap-3 mb-4 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />

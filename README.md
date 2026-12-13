@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**开发者工具箱** — 140+ 款实用工具，基于 Cloudflare Workers 全栈部署
+**开发者工具箱** — 179 款实用工具（完整覆盖 it-tools 全部工具并扩展 AI/图片/CSS 套件），基于 Cloudflare Workers 全栈部署
 
 [![Version](https://img.shields.io/badge/version-1.6.0-blue.svg)](https://github.com/Zoroaaa/it-toolbox/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -28,7 +28,7 @@
 
 ## 项目简介
 
-IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开发工具，覆盖格式化、编码解码、加密安全、网络查询、文本处理、颜色设计、AI增强等多个类别。
+IT Toolbox 是一款面向开发者的在线工具箱，集成 179 款高频开发工具（完整覆盖 `CorentinTh/it-tools` 全部 86 项工具并内置 AI 增强、图片处理、CSS 可视化等扩展能力），覆盖格式化、编码解码、加密安全、网络查询、文本处理、颜色设计、AI 增强等多个类别。
 
 > **版本说明**：项目版本已统一为 `v1.0.0` → `v1.6.0` 连续序列，旧的 `v2.x` / `v3.0.0` 标签已归档。对应关系见 [版本映射表](./docs/releases/VERSION-MAP.md)。
 
@@ -62,19 +62,19 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 
 | 分类 | 工具数量 | 说明 |
 |------|----------|------|
-| 格式化 | 15 | JSON/Markdown/YAML/XML/SQL/CSS/JS/TOML/CSV/JSONPath/JSON转CSV/HTML预览/JSON表格/JSON合并/Schema验证 |
-| 编码解码 | 11 | Base64/URL/JWT/HTML实体/Hex/Unicode/摩斯密码/二进制/ROT13/Punycode/ASCII表 |
-| 加密安全 | 11 | Hash/AES/RSA/HMAC/Bcrypt/SSH/JWT生成/证书解析/文件校验/JWT验证/密码强度 |
-| 文本处理 | 16 | 命名转换/占位文本/正则测试/文本统计/Diff/变换/转义/Cron/相似度/行处理/JSON转类型/数学计算/正则生成/JSON Schema 验证 |
-| 颜色设计 | 14 | 颜色选择器/渐变生成/配色方案/对比度/色盲模拟/Tailwind色板/Box Shadow/色彩空间/clip-path/Flexbox/Grid/动画/字体搭配 |
-| 网络 HTTP | 18 | IP查询/DNS/URL解析/HTTP状态码/请求头/MIME类型/子网计算/UA解析/cURL转换/API测试/RDAP/SSL检测/安全头/端口参考/邮箱验证/Cookie解析/HAR分析 |
-| 时间日期 | 6 | 时间戳转换/日期计算/时区转换/时长格式化/日历生成/多格式时间 |
-| 生成器 | 12 | UUID/密码/NanoID/ULID/ObjectID/假数据/二维码生成/二维码识别/占位图/条形码/JSON生成/SQL生成 |
-| 图片媒体 | 9 | 图片压缩/格式转换（含SVG导出）/尺寸调整/SVG优化/SVG转DataURI/Favicon/EXIF/取色/图片对比 |
-| 开发规范 | 12 | gitignore/许可证/README/Commit规范/SemVer/OpenAPI/JSON Schema/Meta标签/Sitemap/robots.txt/.htaccess/Changelog |
-| 单位换算 | 12 | 进制转换/汇率换算/数字单位/数据存储/色彩空间/CSS单位/宽高比/罗马数字/扩展进制/质数/GCD-LCM/人民币大写 |
+| 格式化 | 20 | JSON/Markdown/YAML/XML/SQL/CSS/JS/TOML/CSV/JSONPath/JSON转CSV/HTML预览/HTML富文本/JSON结构对比/JSON表格/JSON合并/Schema验证/XML↔JSON/YAML↔TOML/YAML格式化 |
+| 编码解码 | 13 | Base64（含文件双向）/URL/JWT/HTML实体/Hex/Unicode/摩斯密码/二进制/ROT13/Punycode/ASCII表/Outlook SafeLink/北约音标字母 |
+| 加密安全 | 14 | Hash/对称加密（AES-GCM及遗留兼容）/RSA/HMAC/Bcrypt/SSH/JWT生成与验证/TLS证书解析/文件校验/密码强度/OTP-2FA/BIP39助记词/PDF签名校验 |
+| 文本处理 | 21 | 命名转换/占位文本/正则测试与速查/文本统计/Diff/变换/转义/Cron/相似度/列表与行处理/JSON转类型/数学计算/正则生成/ASCII艺术字/URL Slug/敏感脱敏/Emoji选择器/数字缩写等 |
+| 颜色设计 | 14 | 颜色选择器/渐变生成/配色方案/对比度/色盲模拟/Tailwind色板/Box Shadow/色彩空间/clip-path/Flexbox/Grid/动画/字体搭配/图标搜索 |
+| 网络 HTTP | 22 | IP查询/DNS/URL解析/HTTP状态码/请求头/MIME类型/IPv4子网与转换与范围/UA解析/cURL转换/API测试/RDAP/SSL检测/安全头/端口参考与随机端口/邮箱验证与规范化/Cookie解析/HAR分析/MAC厂商查询/Basic Auth/IPv6 ULA/设备信息/JSON-RPC |
+| 时间日期 | 8 | 时间戳转换/日期计算/时区转换/时长格式化/日历生成/多格式时间/ETA预计完成时间/在线秒表 |
+| 生成器 | 13 | UUID/密码/NanoID/ULID/ObjectID/假数据/二维码生成/二维码识别/占位图/条形码/JSON生成/SQL生成/MAC地址生成 |
+| 图片媒体 | 10 | 图片压缩/格式转换（含SVG导出）/尺寸调整/SVG优化/SVG转DataURI/Favicon/EXIF/取色/图片对比/摄像头拍照录像 |
+| 开发规范 | 17 | gitignore/许可证/README/Commit规范/SemVer/OpenAPI/JSON Schema/Meta标签/Sitemap/robots.txt/.htaccess/Changelog/Chmod权限/Docker Run→Compose/Git速查表/KeyCode检测/基准耗时对比 |
+| 单位换算 | 15 | 进制转换/汇率换算/数字单位/数据存储/CSS单位/宽高比/罗马数字/扩展进制/质数/GCD-LCM/浮点数可视化/人民币大写/百分比计算/IBAN校验/国际手机号解析 |
 | AI 增强 | 12 | AI代码解释/AI正则生成/AI SQL生成/AI代码Review/AI生成Schema/AI生成提交信息/AI结构化提取/AI翻译/AI报错解释/AI命名助手/AI生成Mock数据/AI Shell命令生成 |
-| **总计** | **148** | |
+| **总计** | **179** | |
 
 ### 工具清单（节选）
 
@@ -90,13 +90,18 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | CSS 格式化 | CSS/SCSS/Less 格式化与压缩 |
 | JS/TS 格式化 | JavaScript/TypeScript/JSON5 格式化与压缩 |
 | TOML ↔ JSON | TOML 与 JSON 格式互转 |
+| XML ↔ JSON | XML 与 JSON 双向互转，支持属性前缀与 CDATA |
+| YAML ↔ TOML | YAML 与 TOML 配置文件直接双向互转 |
+| YAML 格式化/校验 | YAML 语法校验、多文档美化与键名排序 |
+| JSON 结构对比 | 忽略键顺序的结构化 JSON Diff，路径级增删改高亮 |
+| HTML 富文本编辑器 | 所见即所得富文本编辑，实时输出语义化 HTML 源码 |
 | CSV 查看器 | CSV 数据可视化查看与转换 |
 
 #### 编码解码
 
 | 工具 | 说明 |
 |------|------|
-| Base64 编解码 | 文本/文件 Base64/Base64URL 编解码 |
+| Base64 编解码 | 文本/文件 Base64/Base64URL 双向编解码，支持图片预览与文件还原下载 |
 | URL 编解码 | encodeURIComponent/完整 URL 编解码与解析 |
 | JWT 解析 | 解析 Header/Payload，高亮过期时间 |
 | HTML 实体编解码 | HTML 实体编码与解码 |
@@ -107,19 +112,24 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | ROT13/Caesar | ROT13 及 Caesar 移位密码 |
 | Punycode 转换 | 国际化域名 IDN Punycode 编解码 |
 | ASCII 码表 | 完整 ASCII/Unicode 字符查询 |
+| Outlook SafeLink 解码 | 提取并解码 Outlook SafeLink 中的原始目标 URL |
+| 北约音标字母转换 | 英文与数字转 NATO 语音拼读字母 |
 
 #### 加密安全
 
 | 工具 | 说明 |
 |------|------|
 | Hash 计算器 | MD5/SHA-1/SHA-256/SHA-384/SHA-512 哈希计算 |
-| AES 加密解密 | AES-GCM 对称加密与解密 |
+| 对称加密解密 | AES-GCM（推荐，Web Crypto）并按需兼容 TripleDES/Rabbit/RC4 |
 | RSA 密钥生成 | 生成 RSA 密钥对，导出 PEM 格式 |
 | HMAC 计算 | HMAC-SHA256/512 签名计算 |
 | Bcrypt 哈希 | Bcrypt 密码哈希与验证 |
 | SSH 密钥生成 | 生成 Ed25519/RSA SSH 密钥对 |
 | JWT 生成 | 填写 Payload/Header，选择算法生成 Token |
 | TLS 证书解析 | 解析 PEM 证书，显示域名/有效期/指纹/SAN |
+| OTP / 2FA 验证码 | RFC 6238 TOTP 实时动态码、校验与 otpauth:// 二维码绑定 |
+| BIP39 助记词生成 | 12–24 词助记词生成与校验，10 国词表按需懒加载与 512-bit 种子派生 |
+| PDF 签名校验 | 纯浏览器解析 PDF ByteRange 与内嵌 X.509 证书，校验文档摘要完整性 |
 
 #### 网络 HTTP
 
@@ -131,7 +141,11 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | HTTP 状态码 | 查询 HTTP 状态码的含义和说明 |
 | HTTP 请求头 | 常见请求/响应头说明，安全头建议 |
 | MIME 类型 | 文件扩展名与 MIME 类型对照查询 |
-| IP 子网计算 | CIDR 计算网络地址/广播地址/主机数 |
+| IPv4 子网与地址工具 | CIDR 子网计算、IPv4 进制/IPv6 映射转换及起止 IP 转最小 CIDR |
+| MAC 厂商查询 | 基于构建期 1,036 静态分片按需查询 54,000+ IEEE OUI 厂商与注册地址 |
+| Basic Auth 生成/解析 | HTTP Authorization Basic 请求头双向编解码与 cURL 片段生成 |
+| IPv6 ULA 地址生成 | 按 RFC 4193 生成私有 IPv6 ULA 前缀（fd00::/8）与首个 /64 子网 |
+| 设备与浏览器信息 | 一页汇总屏幕分辨率、DPR、视口、硬件与 UA 信息 |
 | UA 解析 | 解析 User-Agent 字符串，识别浏览器/OS/设备 |
 | cURL 转换 | cURL 命令转换为 fetch/axios/Python/Go 代码 |
 
@@ -141,14 +155,19 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 |------|------|
 | 命名规范转换 | camelCase/snake_case/kebab-case 等 |
 | 占位文本生成 | 英文 Lorem/中文乱数假文 |
-| 正则表达式测试 | 实时匹配高亮，分组提取 |
+| 正则表达式测试 | 实时匹配高亮、分组提取、常用正则库与交互式语法速查表 |
 | 文本统计 | 字符数/单词数/行数/阅读时间 |
 | 文本 Diff | 对比两段文本的差异，高亮显示 |
 | 文本变换 | 去重/排序/反转/去空行等批量操作 |
 | 字符串转义 | JS/Python/Java/C 字符串转义与反转义 |
 | Cron 表达式解析 | 解析和生成 Cron 表达式 |
 | 文本相似度 | 计算两段文本的相似度 |
-| 行处理工具 | 排序/去重/随机打乱/提取第N行 |
+| 列表/行处理工具 | 排序/去重/前后缀包裹/引号与分隔符转换/一键生成 SQL IN 与数组 |
+| ASCII 艺术字 | 332 种 Figlet 字体按需加载，支持宽度换行与代码注释包裹 |
+| Emoji 表情选择器 | 1,870+ Emoji 分类与关键词搜索，复制字符/Unicode/HTML 实体 |
+| URL Slug 生成器 | 去重音、自定义分隔符，生成 URL/文件名安全 Slug |
+| 敏感字符串脱敏 | 保留首尾位数、中间打码遮蔽 API Key/Token/手机号 |
+| 数字缩写生成 | 长词转 Numeronym（如 internationalization → i18n） |
 | JSON 转类型定义 | JSON 一键生成 TypeScript/Go/Python/Kotlin 类型 |
 
 #### 颜色设计
@@ -172,6 +191,8 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | 时区转换 | 全球时区对照，多时区同屏显示 |
 | 时长格式化 | 秒数与 hh:mm:ss/人话描述互转 |
 | 日历生成 | 生成指定年月日历，支持导出 iCal |
+| ETA 预计完成时间 | 根据总量与处理速率估算剩余耗时与预计完成时刻 |
+| 在线秒表 / 计时器 | 毫秒级高精度秒表与分圈计次（Lap）导出 |
 
 #### 生成器
 
@@ -186,6 +207,7 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | 二维码生成 | 生成二维码，支持文本、URL、WiFi 等格式 |
 | 二维码识别 | 上传图片或摄像头扫码识别二维码 |
 | 占位图生成 | 生成指定尺寸/颜色/文字的占位图 |
+| MAC 地址生成器 | 批量生成随机 MAC，支持自定义 OUI 前缀、分隔符与 UAA/LAA 标志 |
 
 #### 单位换算
 
@@ -193,6 +215,9 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 |------|------|
 | 进制转换 | 二/八/十/十六进制互转 |
 | 汇率换算 | 实时汇率换算，支持 150+ 货币 |
+| 百分比计算器 | 4 类高频百分比、占比与涨跌幅实时计算 |
+| IBAN 银行账号校验 | ISO 13616 + Mod-97 校验 70+ 国家/地区 IBAN 与 BBAN 解析 |
+| 国际手机号解析 | 识别全球国家区号并输出 E.164 / 国际 / 国内 / tel URI 格式 |
 
 #### AI 增强
 
@@ -215,6 +240,7 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | Favicon 生成 | 生成网站 Favicon |
 | EXIF 读取 | 读取图片 EXIF 信息 |
 | 颜色提取 | 从图片中提取主色调 |
+| 摄像头拍照 / 录像 | 本地调用摄像头镜像预览、PNG 拍照与 WebM/MP4 录制下载 |
 
 #### 开发规范
 
@@ -228,6 +254,11 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 | OpenAPI 查看器 | OpenAPI/Swagger 文档查看 |
 | JSON Schema 生成 | JSON 数据生成 Schema |
 | Meta 标签生成 | 生成 SEO 友好的 Meta 标签 |
+| Chmod 权限计算器 | Linux rwx + SUID/SGID/Sticky 勾选、八进制/符号双向同步与命令生成 |
+| Docker Run → Compose | 将 docker run 命令转换为标准 docker-compose.yml |
+| Git 命令速查表 | 常用 Git 命令分类搜索与一键复制 |
+| 键盘 KeyCode 检测 | 实时捕获 event.key / code / keyCode / 修饰键状态 |
+| 基准耗时对比器 | 多组耗时均值/中位数/标准差/倍率对比并导出 Markdown 表格 |
 
 #### JSON 数据工具
 
@@ -260,8 +291,8 @@ IT Toolbox 是一款面向开发者的在线工具箱，集成 140+ 款高频开
 
 ### 环境要求
 
-- Node.js >= 18.0
-- pnpm >= 8.0
+- Node.js >= 22.13
+- pnpm >= 12.10.0（推荐 `12.26.0`，已修复 CVE-2026-145650 与早期路径穿越漏洞）
 
 ### 安装与运行
 
@@ -282,8 +313,11 @@ pnpm dev
 ### 常用命令
 
 ```bash
-# 前端开发（推荐日常使用）
+# 前端开发（自动准备静态数据分片并启动 Vite）
 pnpm dev
+
+# 手动重新生成静态数据分片（OUI / Figlet 字体 / Emoji 索引）
+pnpm data:gen
 
 # 全栈开发（调试 API 时使用）
 pnpm dev          # 终端1：启动 Vite
@@ -347,9 +381,10 @@ it-toolbox/
 │
 ├── tests/                        # Vitest：core 单测 / API 契约 / 元数据 / store
 ├── docs/                         # API / 架构 / 部署 / 快速开始 / changelog / releases
-├── scripts/                      # 图标生成、元数据审计、体积报告、导入迁移
+├── scripts/                      # 静态数据分片（prepare-static-data）、图标生成、元数据审计、体积报告
+├── pnpm-workspace.yaml           # pnpm 12 依赖构建白名单（allowBuilds）
 ├── wrangler.toml                 # Cloudflare Workers 部署配置
-├── vite.config.ts                # Vite 配置（分包 + PWA）
+├── vite.config.ts                # Vite 配置（分包 + PWA + 静态分片运行时缓存）
 └── package.json
 ```
 

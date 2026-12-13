@@ -1,6 +1,7 @@
-import { useState, useCallback } from 'react'
-import { Mail, CheckCircle, XCircle, AlertCircle, Plus, Trash2 } from 'lucide-react'
+import { useState, useCallback, useMemo } from 'react'
+import { Mail, CheckCircle, XCircle, AlertCircle, Plus, Trash2, ClipboardPaste } from 'lucide-react'
 import { ToolLayout } from '@/components/tool/ToolLayout'
+import { normalizeEmail } from '@core/text-utils'
 import { meta } from './meta'
 
 interface ValidationResult {
@@ -129,9 +130,35 @@ function validateEmail(email: string): ValidationResult {
 }
 
 export default function EmailValidator() {
+  const [tab, setTab] = useState<'validate' | 'normalize'>('validate')
   const [emails, setEmails] = useState<string[]>([''])
   const [results, setResults] = useState<ValidationResult[]>([])
   const [showDetails, setShowDetails] = useState<string | null>(null)
+
+  const [normInput, setNormInput] = useState('')
+  const [removePlusAlias, setRemovePlusAlias] = useState(true)
+  const [gmailRemoveDots, setGmailRemoveDots] = useState(true)
+  const [gmailUnifyDomain, setGmailUnifyDomain] = useState(true)
+  const [dedupeNorm, setDedupeNorm] = useState(true)
+
+  const normalizedOutput = useMemo(() => {
+    const lines = normInput
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+    if (lines.length === 0) return { list: [] as string[], total: 0, deduped: 0 }
+    const mapped = lines.map(
+      (line) =>
+        normalizeEmail(line, {
+          lowercase: true,
+          removePlusAlias,
+          gmailRemoveDots,
+          gmailUnifyDomain,
+        }).normalized,
+    )
+    const list = dedupeNorm ? [...new Set(mapped)] : mapped
+    return { list, total: lines.length, deduped: lines.length - list.length }
+  }, [normInput, removePlusAlias, gmailRemoveDots, gmailUnifyDomain, dedupeNorm])
 
   const addEmail = useCallback(() => {
     setEmails(prev => [...prev, ''])
@@ -154,11 +181,128 @@ export default function EmailValidator() {
     setEmails([''])
     setResults([])
     setShowDetails(null)
+    setNormInput('')
   }
 
   return (
-    <ToolLayout meta={meta} onReset={reset}>
-      <div className="flex items-center gap-2 mb-4">
+    <ToolLayout
+      meta={meta}
+      onReset={reset}
+      outputValue={tab === 'normalize' ? normalizedOutput.list.join('\n') : undefined}
+    >
+      <div className="flex items-center gap-1 bg-bg-raised rounded-lg p-1 w-fit mb-4">
+        <button
+          onClick={() => setTab('validate')}
+          className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            tab === 'validate' ? 'bg-accent text-bg-base' : 'text-text-muted hover:text-text-primary'
+          }`}
+        >
+          格式验证
+        </button>
+        <button
+          onClick={() => setTab('normalize')}
+          className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            tab === 'normalize' ? 'bg-accent text-bg-base' : 'text-text-muted hover:text-text-primary'
+          }`}
+        >
+          规范化与去重
+        </button>
+      </div>
+
+      {tab === 'normalize' ? (
+        <div className="space-y-4">
+          <div className="flex items-center gap-4 flex-wrap text-xs text-text-secondary">
+            <button
+              onClick={() =>
+                setNormInput(
+                  [
+                    'J.Doe+promo@GoogleMail.com',
+                    'jdoe@gmail.com',
+                    'Alice.Smith+work@Example.COM',
+                    'alice.smith@example.com',
+                  ].join('\n'),
+                )
+              }
+              className="btn-ghost text-xs"
+            >
+              <ClipboardPaste className="w-3.5 h-3.5" />
+              填入示例
+            </button>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={removePlusAlias}
+                onChange={(e) => setRemovePlusAlias(e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-accent"
+              />
+              去除 +alias 子地址
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gmailRemoveDots}
+                onChange={(e) => setGmailRemoveDots(e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-accent"
+              />
+              Gmail 去除点号
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gmailUnifyDomain}
+                onChange={(e) => setGmailUnifyDomain(e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-accent"
+              />
+              googlemail → gmail
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={dedupeNorm}
+                onChange={(e) => setDedupeNorm(e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-accent"
+              />
+              合并去重
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[300px]">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-text-muted uppercase tracking-wider">
+                原始邮箱列表（每行一个）
+              </label>
+              <textarea
+                value={normInput}
+                onChange={(e) => setNormInput(e.target.value)}
+                rows={10}
+                spellCheck={false}
+                placeholder={'J.Doe+promo@GoogleMail.com\njdoe@gmail.com'}
+                className="tool-input flex-1 font-mono text-xs leading-relaxed"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-text-muted uppercase tracking-wider">
+                  规范化结果（{normalizedOutput.list.length} 条）
+                </label>
+                {normalizedOutput.deduped > 0 && (
+                  <span className="text-xs text-accent">已合并 {normalizedOutput.deduped} 条重复</span>
+                )}
+              </div>
+              <textarea
+                value={normalizedOutput.list.join('\n')}
+                readOnly
+                rows={10}
+                spellCheck={false}
+                placeholder="规范化结果将实时显示..."
+                className="tool-input flex-1 font-mono text-xs leading-relaxed"
+              />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 mb-4">
         <button onClick={validateAll} className="btn-primary">
           <Mail className="w-4 h-4" />
           验证
@@ -274,6 +418,8 @@ export default function EmailValidator() {
           </div>
         </div>
       </div>
+        </>
+      )}
     </ToolLayout>
   )
 }

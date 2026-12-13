@@ -19,3 +19,32 @@ export function jsonToYaml(json: string): Result<string> {
     return { ok: false, error: (e as Error).message }
   }
 }
+
+export interface FormatYamlOptions {
+  indent?: number
+  sortKeys?: boolean
+  lineWidth?: number
+  quotingType?: "'" | '"'
+  flowLevel?: number
+}
+
+export function formatYaml(yaml: string, options: FormatYamlOptions = {}): Result<string> {
+  if (!yaml.trim()) return { ok: true, value: '' }
+  try {
+    const docs = jsYaml.loadAll(yaml)
+    const dumpOpts: jsYaml.DumpOptions = {
+      indent: options.indent ?? 2,
+      sortKeys: options.sortKeys ?? false,
+      lineWidth: options.lineWidth ?? -1,
+      quotingType: options.quotingType ?? "'",
+      flowLevel: options.flowLevel ?? -1,
+      noRefs: true,
+    }
+    const formatted = docs
+      .map((doc) => jsYaml.dump(doc, dumpOpts).trimEnd())
+      .join('\n---\n')
+    return { ok: true, value: formatted }
+  } catch (e) {
+    return { ok: false, error: (e as Error).message }
+  }
+}

@@ -46,8 +46,8 @@ functions/worker.ts          # Worker 入口：/api/* 走 Hono，其余请求转
 
 | 工具 | 版本要求 | 说明 |
 |------|----------|------|
-| Node.js | >= 18.0 | 运行时环境 |
-| pnpm | >= 8.0 | 包管理器 |
+| Node.js | >= 22.13 | 运行时环境（pnpm 12 要求） |
+| pnpm | >= 12.10.0 | 包管理器（已修复路径穿越漏洞 CVE-2026-145650） |
 | wrangler | ^4.0.0 | 已是 devDependency，无需全局安装 |
 
 > wrangler 3.x 会在部署时提示 `npm install --save-dev wrangler@4`，且不识别 `[assets]` 的新配置语义。本项目统一使用 v4。

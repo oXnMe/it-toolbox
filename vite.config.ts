@@ -53,7 +53,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{css,html,ico,png,svg,woff2}', 'assets/vendor-react-*.js', 'assets/index-*.js'],
-        globIgnores: ['tools/**'],
+        globIgnores: ['tools/**', 'data/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
@@ -112,6 +112,21 @@ export default defineConfig({
               cacheName: 'app-chunks',
               expiration: {
                 maxEntries: 80,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            // 构建期静态分片数据（OUI 厂商分片 / Figlet 字体）：按需缓存，不进首屏预缓存
+            urlPattern: /\/data\/.*\.(?:json|flf)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'static-data-shards',
+              expiration: {
+                maxEntries: 150,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
               cacheableResponse: {

@@ -1,12 +1,26 @@
-import { useState, useCallback, useRef } from 'react'
-import { ArrowRightLeft, Upload, AlertCircle } from 'lucide-react'
+import { useState, useCallback, useRef, useEffect } from 'react'
+import { ArrowRightLeft, Upload, Download, AlertCircle, FileDown } from 'lucide-react'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { encodeBase64, decodeBase64, encodeBase64Url, decodeBase64Url, fileToBase64 } from '@core/encoding'
+import {
+  encodeBase64,
+  decodeBase64,
+  encodeBase64Url,
+  decodeBase64Url,
+  fileToBase64,
+  base64ToBinary,
+  type DecodedBase64File,
+} from '@core/encoding'
 import { useAppStore } from '@/store/app'
 import { meta } from './meta'
 
 type Mode = 'encode' | 'decode'
 type Variant = 'standard' | 'url'
+
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`
+}
 
 export default function Base64Tool() {
   const [input, setInput] = useState('')
@@ -14,17 +28,49 @@ export default function Base64Tool() {
   const [error, setError] = useState('')
   const [mode, setMode] = useState<Mode>('encode')
   const [variant, setVariant] = useState<Variant>('standard')
+  const [includeDataUri, setIncludeDataUri] = useState(false)
+  const [decodedFile, setDecodedFile] = useState<DecodedBase64File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [downloadName, setDownloadName] = useState('decoded')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const addHistory = useAppStore((s) => s.addHistory)
-const addRecentTool = useAppStore((s) => s.addRecentTool)
+  const addRecentTool = useAppStore((s) => s.addRecentTool)
+
+  useEffect(() => {
+    if (!decodedFile || !decodedFile.isImage) {
+      setPreviewUrl(null)
+      return
+    }
+    const blob = new Blob([decodedFile.bytes as BlobPart], { type: decodedFile.mime })
+    const url = URL.createObjectURL(blob)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [decodedFile])
 
   const runTransform = useCallback(() => {
     if (!input.trim()) return
     addRecentTool(meta.id)
 
-    const result = mode === 'encode'
-      ? variant === 'url' ? encodeBase64Url(input) : encodeBase64(input)
-      : variant === 'url' ? decodeBase64Url(input) : decodeBase64(input)
+    if (mode === 'decode') {
+      const binRes = base64ToBinary(input)
+      setDecodedFile(binRes.ok ? binRes.value : null)
+    } else {
+      setDecodedFile(null)
+    }
+
+    const cleanInput =
+      mode === 'decode'
+        ? input.trim().replace(/^data:[^;,]+(?:;charset=[^;,]+)?;base64,/i, '')
+        : input
+
+    const result =
+      mode === 'encode'
+        ? variant === 'url'
+          ? encodeBase64Url(cleanInput)
+          : encodeBase64(cleanInput)
+        : variant === 'url'
+          ? decodeBase64Url(cleanInput)
+          : decodeBase64(cleanInput)
 
     if (result.ok) {
       setOutput(result.value)
@@ -41,19 +87,49 @@ const addRecentTool = useAppStore((s) => s.addRecentTool)
     if (!file) return
     const result = await fileToBase64(file)
     if (result.ok) {
-      setOutput(result.value)
-      setInput(`[文件: ${file.name}]`)
+      const prefix = includeDataUri ? `data:${file.type || 'application/octet-stream'};base64,` : ''
+      setOutput(`${prefix}${result.value}`)
+      setInput(`[文件: ${file.name} (${formatBytes(file.size)})]`)
       setError('')
+      setDecodedFile(null)
       addRecentTool(meta.id)
     } else {
       setError(result.error)
     }
+    e.target.value = ''
+  }
+
+  const handleDecodeToFile = () => {
+    if (!input.trim()) return
+    addRecentTool(meta.id)
+    const res = base64ToBinary(input)
+    if (!res.ok) {
+      setError(res.error)
+      setDecodedFile(null)
+      return
+    }
+    setError('')
+    setDecodedFile(res.value)
+  }
+
+  const downloadDecodedFile = () => {
+    if (!decodedFile) return
+    const blob = new Blob([decodedFile.bytes as BlobPart], { type: decodedFile.mime })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    const baseName = downloadName.trim() || 'decoded'
+    a.download = baseName.includes('.') ? baseName : `${baseName}.${decodedFile.extension}`
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   const reset = () => {
     setInput('')
     setOutput('')
     setError('')
+    setDecodedFile(null)
+    setDownloadName('decoded')
   }
 
   return (
@@ -65,10 +141,15 @@ const addRecentTool = useAppStore((s) => s.addRecentTool)
         </button>
 
         <div className="flex items-center gap-1 bg-bg-raised rounded-lg p-1">
-          {(['encode', 'decode'] as Mode[]).map(m => (
+          {(['encode', 'decode'] as Mode[]).map((m) => (
             <button
               key={m}
-              onClick={() => { setMode(m); setOutput(''); setError('') }}
+              onClick={() => {
+                setMode(m)
+                setOutput('')
+                setError('')
+                setDecodedFile(null)
+              }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors
                 ${mode === m ? 'bg-accent text-bg-base' : 'text-text-muted hover:text-text-primary'}`}
             >
@@ -78,10 +159,14 @@ const addRecentTool = useAppStore((s) => s.addRecentTool)
         </div>
 
         <div className="flex items-center gap-1 bg-bg-raised rounded-lg p-1">
-          {(['standard', 'url'] as Variant[]).map(v => (
+          {(['standard', 'url'] as Variant[]).map((v) => (
             <button
               key={v}
-              onClick={() => { setVariant(v); setOutput(''); setError('') }}
+              onClick={() => {
+                setVariant(v)
+                setOutput('')
+                setError('')
+              }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors
                 ${variant === v ? 'bg-accent text-bg-base' : 'text-text-muted hover:text-text-primary'}`}
             >
@@ -90,12 +175,21 @@ const addRecentTool = useAppStore((s) => s.addRecentTool)
           ))}
         </div>
 
-        {mode === 'encode' && (
+        {mode === 'encode' ? (
           <>
             <button onClick={() => fileInputRef.current?.click()} className="btn-ghost">
               <Upload className="w-4 h-4" />
-              上传文件
+              文件转 Base64
             </button>
+            <label className="flex items-center gap-1.5 text-xs text-text-secondary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeDataUri}
+                onChange={(e) => setIncludeDataUri(e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-accent"
+              />
+              附带 Data URI 前缀
+            </label>
             <input
               ref={fileInputRef}
               type="file"
@@ -103,17 +197,67 @@ const addRecentTool = useAppStore((s) => s.addRecentTool)
               onChange={handleFileUpload}
             />
           </>
+        ) : (
+          <button
+            onClick={handleDecodeToFile}
+            disabled={!input.trim()}
+            className="btn-ghost disabled:opacity-50"
+          >
+            <FileDown className="w-4 h-4" />
+            识别为文件并预览/下载
+          </button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[calc(100vh-16rem)]">
+      {/* Base64 还原文件面板 */}
+      {mode === 'decode' && decodedFile && (
+        <div className="mb-4 rounded-xl bg-bg-surface border border-border-base p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          {previewUrl && (
+            <img
+              src={previewUrl}
+              alt="Base64 预览"
+              className="w-20 h-20 object-contain rounded-lg bg-bg-raised border border-border-base p-1 flex-shrink-0"
+            />
+          )}
+          <div className="flex-1 min-w-0 flex flex-col gap-1">
+            <div className="text-sm font-medium text-text-primary">
+              已解析二进制文件 · {formatBytes(decodedFile.bytes.length)}
+            </div>
+            <div className="text-xs text-text-muted font-mono">
+              MIME: {decodedFile.mime} · 建议扩展名: .{decodedFile.extension}
+            </div>
+            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+              <input
+                type="text"
+                value={downloadName}
+                onChange={(e) => setDownloadName(e.target.value)}
+                placeholder="文件名"
+                className="px-2.5 py-1 rounded-lg bg-bg-raised border border-border-base text-xs text-text-primary w-44 focus:outline-none focus:border-accent"
+              />
+              <button onClick={downloadDecodedFile} className="btn-primary py-1.5 px-3 text-xs">
+                <Download className="w-3.5 h-3.5" />
+                下载文件 (.{decodedFile.extension})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[calc(100vh-18rem)]">
         <div className="flex flex-col gap-2">
           <label className="text-xs font-medium text-text-muted uppercase tracking-wider">输入</label>
           <textarea
             className="tool-input flex-1 font-mono text-xs leading-relaxed"
             value={input}
-            onChange={e => { setInput(e.target.value); setError('') }}
-            placeholder={mode === 'encode' ? '输入要编码的文本...' : '输入 Base64 字符串...'}
+            onChange={(e) => {
+              setInput(e.target.value)
+              setError('')
+            }}
+            placeholder={
+              mode === 'encode'
+                ? '输入要编码的文本，或点击上方「文件转 Base64」...'
+                : '输入 Base64 字符串或 data:image/png;base64,... Data URI...'
+            }
             spellCheck={false}
           />
           <div className="text-xs text-text-muted">{input.length} 字符</div>

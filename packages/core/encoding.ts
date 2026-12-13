@@ -50,6 +50,109 @@ export function fileToBase64(file: File): Promise<Result<string>> {
   })
 }
 
+export interface DecodedBase64File {
+  bytes: Uint8Array
+  mime: string
+  extension: string
+  isImage: boolean
+}
+
+const MIME_EXTENSIONS: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+  'image/x-icon': 'ico',
+  'image/bmp': 'bmp',
+  'application/pdf': 'pdf',
+  'application/zip': 'zip',
+  'application/gzip': 'gz',
+  'application/json': 'json',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+  'video/mp4': 'mp4',
+  'text/plain': 'txt',
+  'text/html': 'html',
+  'application/octet-stream': 'bin',
+}
+
+/** 通过文件魔数推断常见二进制格式的 MIME 与扩展名 */
+export function detectMimeFromBytes(bytes: Uint8Array): { mime: string; extension: string } {
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return { mime: 'image/png', extension: 'png' }
+  }
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { mime: 'image/jpeg', extension: 'jpg' }
+  }
+  if (bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) {
+    return { mime: 'image/gif', extension: 'gif' }
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+  ) {
+    return { mime: 'image/webp', extension: 'webp' }
+  }
+  if (bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+    return { mime: 'application/pdf', extension: 'pdf' }
+  }
+  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && (bytes[2] === 0x03 || bytes[2] === 0x05)) {
+    return { mime: 'application/zip', extension: 'zip' }
+  }
+  if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    return { mime: 'application/gzip', extension: 'gz' }
+  }
+  if (bytes.length >= 4 && bytes[0] === 0x00 && bytes[1] === 0x00 && bytes[2] === 0x01 && bytes[3] === 0x00) {
+    return { mime: 'image/x-icon', extension: 'ico' }
+  }
+  if (bytes.length >= 2 && bytes[0] === 0x42 && bytes[1] === 0x4d) {
+    return { mime: 'image/bmp', extension: 'bmp' }
+  }
+  const head = new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(0, 256)).trimStart()
+  if (head.startsWith('<svg') || (head.startsWith('<?xml') && head.includes('<svg'))) {
+    return { mime: 'image/svg+xml', extension: 'svg' }
+  }
+  return { mime: 'application/octet-stream', extension: 'bin' }
+}
+
+/** 将 Base64 或 Data URI 解码为原始二进制字节，自动识别 MIME 与扩展名 */
+export function base64ToBinary(input: string): Result<DecodedBase64File> {
+  const trimmed = input.trim()
+  if (!trimmed) return { ok: false, error: '请输入 Base64 字符串或 Data URI' }
+
+  let declaredMime = ''
+  let payload = trimmed
+  const dataUriMatch = trimmed.match(/^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,([\s\S]+)$/i)
+  if (dataUriMatch) {
+    declaredMime = (dataUriMatch[1] ?? '').toLowerCase()
+    payload = dataUriMatch[2]
+  }
+
+  let normalized = payload.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/')
+  while (normalized.length % 4) normalized += '='
+
+  try {
+    const binary = atob(normalized)
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+    const detected = detectMimeFromBytes(bytes)
+    const mime = declaredMime || detected.mime
+    const extension = MIME_EXTENSIONS[mime] ?? detected.extension
+    return {
+      ok: true,
+      value: {
+        bytes,
+        mime,
+        extension,
+        isImage: mime.startsWith('image/'),
+      },
+    }
+  } catch {
+    return { ok: false, error: '无效的 Base64 字符串' }
+  }
+}
+
 export function encodeUrl(input: string): Result<string> {
   try {
     return { ok: true, value: encodeURIComponent(input) }

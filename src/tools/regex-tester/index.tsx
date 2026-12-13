@@ -1,8 +1,64 @@
 import { useState, useMemo } from 'react'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, BookOpen, ChevronDown, ChevronUp } from 'lucide-react'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { meta } from './meta'
 import { useSafeRegex } from './useSafeRegex'
+
+const REGEX_CHEATSHEET: Array<{
+  group: string
+  items: Array<{ token: string; desc: string }>
+}> = [
+  {
+    group: '字符类',
+    items: [
+      { token: '.', desc: '任意字符（s 标志下含换行）' },
+      { token: '\\d', desc: '数字 [0-9]' },
+      { token: '\\D', desc: '非数字 [^0-9]' },
+      { token: '\\w', desc: '单词字符 [A-Za-z0-9_]' },
+      { token: '\\W', desc: '非单词字符' },
+      { token: '\\s', desc: '空白符（空格/Tab/换行）' },
+      { token: '\\S', desc: '非空白符' },
+      { token: '[abc]', desc: '匹配 a、b 或 c' },
+      { token: '[^abc]', desc: '排除 a、b、c' },
+      { token: '[a-z]', desc: '小写字母范围' },
+    ],
+  },
+  {
+    group: '量词',
+    items: [
+      { token: '*', desc: '0 次或多次（贪婪）' },
+      { token: '+', desc: '1 次或多次（贪婪）' },
+      { token: '?', desc: '0 次或 1 次（可选）' },
+      { token: '{n}', desc: '恰好匹配 n 次' },
+      { token: '{n,}', desc: '至少匹配 n 次' },
+      { token: '{n,m}', desc: '匹配 n 到 m 次' },
+      { token: '*?', desc: '非贪婪（最少匹配）' },
+      { token: '+?', desc: '非贪婪 1 次或多次' },
+    ],
+  },
+  {
+    group: '边界与锚点',
+    items: [
+      { token: '^', desc: '字符串/行开头' },
+      { token: '$', desc: '字符串/行结尾' },
+      { token: '\\b', desc: '单词边界' },
+      { token: '\\B', desc: '非单词边界' },
+    ],
+  },
+  {
+    group: '分组与断言',
+    items: [
+      { token: '(abc)', desc: '捕获分组' },
+      { token: '(?:abc)', desc: '非捕获分组' },
+      { token: '(?<name>abc)', desc: '命名捕获组' },
+      { token: 'a|b', desc: '匹配 a 或 b' },
+      { token: '(?=abc)', desc: '正向先行断言（后跟 abc）' },
+      { token: '(?!abc)', desc: '负向先行断言（后不跟 abc）' },
+      { token: '(?<=abc)', desc: '正向后行断言（前为 abc）' },
+      { token: '(?<!abc)', desc: '负向后行断言（前不为 abc）' },
+    ],
+  },
+]
 
 const COMMON_REGEX = [
   { name: '邮箱', pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}' },
@@ -30,6 +86,7 @@ export default function RegexTester() {
   const [pattern, setPattern] = useState('')
   const [input, setInput] = useState('')
   const [flags, setFlags] = useState('g')
+  const [showCheatsheet, setShowCheatsheet] = useState(false)
 
   const { result, pending, timedOut } = useSafeRegex(pattern, input, flags)
 
@@ -98,7 +155,46 @@ export default function RegexTester() {
             <option key={r.name} value={r.pattern}>{r.name}</option>
           ))}
         </select>
+
+        <button
+          onClick={() => setShowCheatsheet((prev) => !prev)}
+          className="btn-ghost text-xs py-2 px-3"
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          语法速查
+          {showCheatsheet ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </button>
       </div>
+
+      {showCheatsheet && (
+        <div className="mb-4 rounded-xl bg-bg-surface border border-border-base p-4">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-text-primary">正则表达式语法速查表（点击任意语法直接追加到表达式）</span>
+            <span className="text-[11px] text-text-muted">标志位: g 全局 · i 忽略大小写 · m 多行 · s 点号匹配换行</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            {REGEX_CHEATSHEET.map((section) => (
+              <div key={section.group} className="flex flex-col gap-1.5">
+                <div className="text-[11px] font-semibold text-accent uppercase tracking-wider">
+                  {section.group}
+                </div>
+                <div className="flex flex-col gap-1">
+                  {section.items.map((item) => (
+                    <button
+                      key={item.token}
+                      onClick={() => setPattern((prev) => prev + item.token)}
+                      className="flex items-center justify-between gap-2 px-2 py-1 rounded-md bg-bg-raised/60 hover:bg-bg-raised border border-border-base/50 text-left transition-colors"
+                    >
+                      <code className="font-mono text-xs text-accent flex-shrink-0">{item.token}</code>
+                      <span className="text-[11px] text-text-secondary truncate">{item.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[calc(100vh-20rem)]">
         <div className="flex flex-col gap-2">
